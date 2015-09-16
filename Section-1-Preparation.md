@@ -319,4 +319,97 @@ When the head unit tells the app to manage the lock screen, this code posts the 
 * **OFF:** The lock screen must be removed when the phone is disconnected or the app is no longer available on the head unit. The user can close the app on the head unit or turn off the vehicle.
 
 
+## Step 5: Work with different head unit variants
 
+Before we get started with basic communication, we should prepare the app to work with different head unit variants. We introduce a method `getSdlSettings` which shall be used to retrieve information about the head unit, such as display type, text fields, graphic support, templates etc. .
+
+The head unit's response provides information about the display type, text fields, graphic support, templates and many more. This step will show you how to find out if graphics can be shown, along with how many text fields and how many soft buttons can be used by the app. In addition, we will save the list of available templates.
+
+The following code excerpt shows how to get information about the language set to in the head uint, which we will need lateron to adjust the apps language to the language of the head unit. Furtheron we check the display type of the head unit and whether the display supports graphics and templates. 
+
+```java
+// file SmartDeviceLinkService.java
+private void getSdlSettings() {
+...
+    mCurrentHmiLanguage = proxy.getHmiDisplayLanguage();
+    mCurrentSdlLanguage = proxy.getSdlLanguage();
+...
+    try {
+        // Get the display capabilities
+	DisplayCapabilities displayCapabilities = proxy.getDisplayCapabilities();
+	if (displayCapabilities != null) {
+            mDisplayType = displayCapabilities.getDisplayType();
+            Boolean gSupport = displayCapabilities.getGraphicSupported();
+            // Gen 1.0 will return NULL instead of not supported.
+            if (gSupport != null) {
+                mGraphicsSupported = gSupport.booleanValue();
+            } else {
+                mGraphicsSupported = false;
+            }
+            if (displayCapabilities.getTextFields() != null)
+                mTextFields = new ArrayList<TextField>(displayCapabilities.getTextFields());
+				
+             ArrayList<String> templates = null;
+             if (displayCapabilities.getTemplatesAvailable() != null)
+                 templates = new ArrayList<String>(displayCapabilities.getTemplatesAvailable());
+							
+             mDisplayLayoutSupported = false;
+             if (templates != null && templates.contains("NON-MEDIA")) {
+                 mDisplayLayoutSupported = true;
+             }
+
+             if (mDisplayType == DisplayType.CID) {
+                 mNumberOfTextFields = 2;
+             } else if (mDisplayType == DisplayType.GEN3_8_INCH) {
+                 mNumberOfTextFields = 3;
+             } else if (mDisplayType == DisplayType.MFD3 || 
+                     mDisplayType == DisplayType.MFD4 ||
+                     mDisplayType == DisplayType.MFD5) {
+                  mNumberOfTextFields = 2;
+             } else if (mDisplayType == DisplayType.NGN) {
+                 mNumberOfTextFields = 1;
+             } else {
+                 mNumberOfTextFields = 1;
+             }
+
+...
+    if (mDisplayLayoutSupported) {
+        SetDisplayLayout layoutRequest = new SetDisplayLayout();
+        layoutRequest.setDisplayLayout("NON-MEDIA");
+        layoutRequest.setCorrelationID(autoIncCorrId++);
+        try {
+            proxy.sendRPCRequest(layoutRequest);
+        } catch (SdlException e) {}
+     }
+    }
+
+
+```
+This app uses the graphic support to show an icon indicating the weather condition. The display type will influence the amount of text displayed on the screen and how many soft buttons the app can use. The list of templates available on the screen is used immediately. MobileWeather sets the display layout to the non-media template, which provides enough space for text and a graphic space. Older displays do not support templates. 
+
+
+## Step 6: Work with localization
+
+The previous step uses information coming from the head unit. In addition to display capabilities, you can get the configured language of the head unit. SmartDeviceLink differs between voice related language and display language. In most cases they are set to the same language, but it is possible for the language of the phone to differ from the language of the head unit. In that case, you must determine if your app is able to handle the head unit's language and, if so, send a `ChangeRegistration` request, which informs the head unit that the app can handle the head unit language. The app may also load the localization files based on the new languages to adapt. The following code shows how to deal with `ChangeRegistration` and the head unit language. It will be send within the method `getSdlSettings`. 
+
+```java
+// file SmartDeviceLinkService.java
+
+private void getSdlSettings() {
+    ...
+    try {
+        // Change registration to match the language of the head unit if needed
+        mCurrentHmiLanguage = proxy.getHmiDisplayLanguage();
+        mCurrentSdlLanguage = proxy.getSdlLanguage();
+
+        if (mCurrentHmiLanguage != null && mCurrentSdlLanguage != null) {
+            if ((mCurrentHmiLanguage.compareTo(mRegisteredAppHmiLanguage) != 0     
+                    (mCurrentSdlLanguage.compareTo(mRegisteredAppSdlLanguage) != 0)) {
+                     // determine to which locale the phone should be switched, register on Sync
+                     mLocalizationUtil.determineLocale(mCurrentSdlLanguage);
+                     proxy.changeregistration(mCurrentSdlLanguage, mCurrentHmiLanguage, autoIncCorrId++);
+            }
+        }
+    ...
+}
+```
