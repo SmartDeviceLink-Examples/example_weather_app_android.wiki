@@ -1,0 +1,18 @@
+# MobileWeather Tutorial
+This tutorial is designed to show you how to include the AppLink SDK for Android in your app and to help you get your app’s features onto the vehicle’s infotainment head unit. This tutorial uses an example app called MobileWeather to demonstrate the implementation of the SDK.
+The code for MobileWeather can be cloned from the following repository.
+
+```
+$ git clone https://fmcalt@bitbucket.org/fmcalt/sdlmobile_android_mobileweather_tutorial
+```
+
+Please checkout the original source code of MobileWeather. Steps of this tutorial are based on this code.
+
+```
+$ cd sdlmobile_android_mobileweather_tutorial
+$ git checkout
+```
+
+
+## [Home](Home)
+### [Section 1: Preparation](Section%201%20Preparation)
