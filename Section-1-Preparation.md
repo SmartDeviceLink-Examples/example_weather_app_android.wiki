@@ -16,3 +16,41 @@ The following classes are needed:
 * `SmartDeviceLinkApplication` provides the implemention of the methods for starting and stopping the `SmartDeviceLinkService`. Step 3 describes this class.
 * `SmartDeviceLinkService` creates the proxy. The application can comumnicate with the head uint via the proxy by sending request, receiving responses and litening to notifications coming from the head unit. Step 4 describes this class. Step 4 describes this class.
 * `LockScreenActivity`will show a locked UI on the phone, which is required for saftey reasons. The lockscreen will prevent that the user can communicate with the app via the touch display of the phone. Step 5 describes this class.
+
+## Step 2: Create SmartDeviceLinkReceiver class
+
+The class implements a BroadcastReceiver which listend to intents related to Bluetooth connections. Depending on whether a Bluetooth ACL connection has been establishe or terminated the start or stop of the  SmartDeviceLinkService will be initiated.
+
+```
+#!java
+// file SmartDeviceLinkReceiver.java
+public class SmartDeviceLinkReceiver extends BroadcastReceiver {	
+	public void onReceive(Context context, Intent intent) {
+		// Start the SmartDeviceLinkService on BT connection
+		if (intent.getAction().compareTo(BluetoothDevice.ACTION_ACL_CONNECTED) == 0) {
+			Log.i(SmartDeviceLinkApplication.TAG, "ACL Connect");
+			SmartDeviceLinkApplication app = SmartDeviceLinkApplication.getInstance();
+			if (app != null) {
+				Log.i(SmartDeviceLinkApplication.TAG, "Starting services");
+				app.startSdlProxyService();
+				app.startServices();
+			}
+		}
+		// Stop the SmartDeviceService on BT disconnection
+		else if (intent.getAction().compareTo(BluetoothDevice.ACTION_ACL_DISCONNECTED) == 0) {
+			Log.i(SmartDeviceLinkApplication.TAG, "ACL Disconnect");
+			SmartDeviceLinkApplication app = SmartDeviceLinkApplication.getInstance();
+			if (app != null) {
+				SmartDeviceLinkService als = SmartDeviceLinkService.getInstance();
+				if (als != null) {
+					Log.i(SmartDeviceLinkApplication.TAG, "Stopping als");
+					app.endSdlProxyService();
+				}
+		    	if (SmartDeviceLinkApplication.getCurrentActivity() == null) {
+		    		app.stopServices();
+		    	}
+			}
+		}
+	}
+}
+```
