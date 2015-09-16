@@ -1,6 +1,6 @@
 # Section 1: Preparation
 
-The following steps will show you how to integrate the SmartDeviceLink SDK with your app, including the project configuration and the code needed to register your app with the head unit. These steps are mandatory for all apps.
+The following steps will show you how to integrate the SmartDeviceLink SDK with your app and the code needed to register your app with the head unit. These steps are mandatory for all apps.
 
 
 ## Step 1: Integrate SmartDeviceLink SDK
