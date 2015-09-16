@@ -21,8 +21,7 @@ The following classes are needed:
 
 The class implements a BroadcastReceiver which listend to intents related to Bluetooth connections. Depending on whether a Bluetooth ACL connection has been establishe or terminated the start or stop of the  SmartDeviceLinkService will be initiated.
 
-```
-#!java
+```java
 // file SmartDeviceLinkReceiver.java
 public class SmartDeviceLinkReceiver extends BroadcastReceiver {	
 	public void onReceive(Context context, Intent intent) {
