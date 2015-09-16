@@ -8,7 +8,7 @@ The following steps will show you how to integrate the SmartDeviceLink SDK with 
 In order for your app to communicate with the vehicle you need to add the SmartDeviceLink SDK to your project.
 The SmartDeviceLink SDK is available on GitHub. You can download the project or clone the repository from https://github.com/smartdevicelink/sdl_android. You may build the library manually and add it to your MobileWeather project or add a reference to it.  
 
-Regardless whether you have a existing app which you want to enahnce with SmarSeviceLink capabilities or start a new app from scratch, in any case a set of classes needs to be available for the communcatoin with the head unit.
+Regardless whether you have a existing app which you want to enahnce with SmarSeviceLink capabilities or start a new app from scratch, in any case a set of classes needs to be available for the communcation with the head unit.
 
 The following classes are needed:
 
