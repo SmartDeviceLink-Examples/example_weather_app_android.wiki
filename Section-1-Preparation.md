@@ -53,3 +53,90 @@ public class SmartDeviceLinkReceiver extends BroadcastReceiver {
 	}
 }
 ```
+The methods `startSdlProxyService` and `endSdlProxyService` are implemented in the class `SmartDeviceLinkApplication`, which we will create in the next step.
+
+
+
+## Step 3: Create SmartDeviceLinkApplication class
+The implementation of the aforementioned methods are shown in the following. They will be used to start or stop the   SmartDeviceLinkService which creates finally the proxy we need to communicate with the head unit.
+
+```java
+// file SmartDeviceLinkAppLication.java
+public class SmartDeviceLinkApplication extends Application {
+...
+    public void startSdlProxyService() {
+       	Log.i(SmartDeviceLinkApplication.TAG, "Starting SmartDeviceLink service");
+        // Get the local Bluetooth adapter
+        BluetoothAdapter mBtAdapter = BluetoothAdapter.getDefaultAdapter();
+
+        // If BT adapter exists, is enabled, and there are paired devices, start service/proxy
+        if (mBtAdapter != null)
+		{
+			if ((mBtAdapter.isEnabled() && mBtAdapter.getBondedDevices().isEmpty() == false)) 
+			{
+	        	Intent startIntent = new Intent(this, SmartDeviceLinkService.class);
+	        	startService(startIntent);
+			}
+		}
+	}
+...
+    // Stop the SmartDeviceLinkService
+    public void endSdlProxyService() {
+        Log.i(SmartDeviceLinkApplication.TAG, "Ending SmartDeviceLink service");
+        SmartDeviceLinkService serviceInstance = SmartDeviceLinkService.getInstance();
+        if (serviceInstance != null){
+            serviceInstance.stopService();
+        }
+    }
+...
+
+public void startWeatherUpdates() {
+    	Log.i(SmartDeviceLinkApplication.TAG, "Starting weather updates");
+    	mWeatherAlarm.startPendingLocation();
+    }
+    
+    public void endWeatherUpdates() {
+    	Log.i(SmartDeviceLinkApplication.TAG, "Stopping weather updates");
+    	mWeatherAlarm.stop();
+    }
+    
+    public void startLocationServices() {
+    	Log.i(SmartDeviceLinkApplication.TAG, "Starting location service");
+    	if (mLocationServices != null) {
+    		mLocationServices.start();
+    	}
+    }
+
+    public void endLocationServices() {
+    	Log.i(SmartDeviceLinkApplication.TAG, "Stopping location service");
+    	if (mLocationServices != null) {
+    		mLocationServices.stop();
+    	}
+    }
+    
+    public void startServices() {
+    	startSdlProxyService();
+        startLocationServices();
+        startWeatherUpdates();
+    }
+    
+    public void stopServices() {
+    	boolean noUIActivity;
+    	boolean noApplinkService;
+    	
+    	noUIActivity = (currentUIActivity == null);
+    	noApplinkService = (SmartDeviceLinkService.getInstance() == null);
+    	
+    	Log.d(TAG, "Attempting to stop services");
+		if(noUIActivity && noApplinkService){
+			Log.d(TAG, "Stopping services");
+			endWeatherUpdates();
+    		endLocationServices();
+    		return;		
+    	}
+    	Log.d(TAG, "Not stopping services");
+    }
+
+```
+As can be seen the class implements also the methods for starting and stopping services we need for the actual weather forecast, such as weather updates and location services.
+
