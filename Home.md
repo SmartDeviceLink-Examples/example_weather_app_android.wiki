@@ -18,3 +18,4 @@ $ git checkout
 ### [Section 1: Preparation](Section%201%20Preparation)
 ### [Section 2: Basic communication](Section%202%20Basic%20communication)
 ### [Section 3: Change units with interactions](Section%203%20Change%20units%20with%20interactions)
+### [Section 4: Work with lists for forecast](Section%204%20Work%20with%20lists%20for%20forecast)
