@@ -12,14 +12,14 @@ Regardless whether you have a existing app which you want to enhance with SmartS
 
 The following classes are needed:
 
-* `SmartDeviceLinkReceiver` is a BroadcastReceiver which listens to intents informing whether a Bluetooth connection to a headunint has been established or terminated. Starting or stopping of the `SmartDeviceLinkService` will be initiated base on these intents. Step 2 describes this class.
-* `SmartDeviceLinkApplication` provides the implemention of the methods for starting and stopping the `SmartDeviceLinkService`. Step 3 describes this class.
-* `SmartDeviceLinkService` creates the proxy. The application can comumnicate with the head uint via the proxy by sending request, receiving responses and litening to notifications coming from the head unit. Step 4 describes this class. Step 4 describes this class.
-* `LockScreenActivity`will show a locked UI on the phone, which is required for saftey reasons. The lockscreen will prevent that the user can communicate with the app via the touch display of the phone. Step 5 describes this class.
+* `SmartDeviceLinkReceiver` is a BroadcastReceiver which listens to intents informing whether a Bluetooth connection to a headunint has been established or terminated. Starting or stopping of the `SmartDeviceLinkService` will be initiated based on these intents. Step 2 describes this class.
+* `SmartDeviceLinkApplication` provides the implementation of the methods for starting and stopping the `SmartDeviceLinkService`. Step 3 describes this class.
+* `SmartDeviceLinkService` creates the proxy. The application can communicate with the head uint via the proxy by sending request, receiving responses and listening to notifications coming from the head unit. Step 4 describes this class. 
+* `LockScreenActivity`will show a locked UI on the phone, which is required for safety reasons. The lockscreen will prevent that the user can communicate with the app via the touch display of the phone. Step 5 describes this class.
 
 ## Step 2: Create SmartDeviceLinkReceiver class
 
-The class implements a BroadcastReceiver which listend to intents related to Bluetooth connections. Depending on whether a Bluetooth ACL connection has been establishe or terminated the start or stop of the  SmartDeviceLinkService will be initiated.
+The class implements a BroadcastReceiver which listens to intents related to Bluetooth connections. Depending on whether a Bluetooth ACL connection has been established or terminated, the start or stop of the  SmartDeviceLinkService will be initiated.
 
 ```java
 // file SmartDeviceLinkReceiver.java
@@ -142,7 +142,7 @@ As can be seen the class implements also the methods for starting and stopping s
 
 ## Step 4: Create SmartDeviceLinkService class
 
-The communication between your app and the vehicle works asynchronously using RPCs (remote procedure calls). Your app sends requests and receives responses to fetch information or to manipulate the behavior of the vehicles head unit. In addition to requests and responses, your app will receive notifications when the driver has triggered a specific event, e.g. a button press or a change in vehicle status.
+The communication between your app and the vehicle works asynchronously using RPCs (remote procedure calls). Your app sends requests and receives responses to fetch information or to manipulate the behavior of the vehicle's head unit. In addition to requests and responses, your app will receive notifications when the driver has triggered a specific event, e.g. a button press or a change in vehicle status.
 
 The SmartDeviceLinkService implements IProxyListenerALM and contains all the methods used to forward the responses and notifications to your app. The class `SdlProxyALM` will handle the communication and provide methods to send requests to the head unit. Your app must not have multiple instances of the proxy and handle the lifecycle of the proxy object. 
 
@@ -173,7 +173,7 @@ public class SmartDeviceLinkService extends Service implements IProxyListenerALM
 
 ### Proxy lifecycle
 
-When the service is started, it must create and setup a proxy object. The method startProxy creates the proxy and sets it up to work with the head unit. There are some parameters to be considered. For instance the handover of the string "MobileWeather" will be used as voice command to start the app and the app can be also found with this name under the mobile apps menu. Furtheron we declare MobileWeather as a non-media app by setting the Boolean field to "false". We can also specify the language the app wants to use for user interactions on the display ("mDesiredAppHmiLanguage") and which language is desired for voice ("mDesiredAppSdlLanguage") related user interactions (TTS and VR). Each app needs to provide its app id by which it will be recognized by the head unit and determined whether the app is eligible to connect to head unit and what permissions are granted to the app. To obtain an app id please contact the connectivity team of your desired vehicle manufacturer. For Ford SYNC please get in contact by visiting https://developer.ford.com/. The last paramter specifies the transport media used for the communication between the app resp. the phone and the head unit. Here we consider a Bluetooth connectiion to be used which is the standard  transport media for Android phones communicationg via SDL with a head unit.
+When the service is started, it must create and setup a proxy object. The method startProxy creates the proxy and sets it up to work with the head unit. There are some parameters to be considered. For instance the handover of the string "MobileWeather" will be used as voice command to start the app and the app can be also found with this name under the mobile apps menu. Further on we declare MobileWeather as a non-media app by setting the Boolean field to "false". We can also specify the language the app wants to use for user interactions on the display ("mDesiredAppHmiLanguage") and which language is desired for voice ("mDesiredAppSdlLanguage") related user interactions (TTS and VR). Each app needs to provide its app id by which it will be recognized by the head unit and determined whether the app is eligible to connect to head unit and what permissions are granted to the app. To obtain an app id please contact the connectivity team of your desired vehicle manufacturer. For Ford SYNC please get in contact by visiting https://developer.ford.com/. The last parameter specifies the transport media used for the communication between the app resp. the phone and the head unit. Here we consider a Bluetooth connection to be used which is the standard  transport media for Android phones communicating via SDL with a head unit.
 This code shows how to create the proxy:
 
 ```java
@@ -325,7 +325,7 @@ Before we get started with basic communication, we should prepare the app to wor
 
 The head unit's response provides information about the display type, text fields, graphic support, templates and many more. This step will show you how to find out if graphics can be shown, along with how many text fields and how many soft buttons can be used by the app. In addition, we will save the list of available templates.
 
-The following code excerpt shows how to get information about the language set to in the head uint, which we will need lateron to adjust the apps language to the language of the head unit. Furtheron we check the display type of the head unit and whether the display supports graphics and templates. 
+The following code excerpt shows how to get information about the language set to in the head uint, which we will need later on to adjust the apps language to the language of the head unit. Further on we check the display type of the head unit and whether the display supports graphics and templates. 
 
 ```java
 // file SmartDeviceLinkService.java
