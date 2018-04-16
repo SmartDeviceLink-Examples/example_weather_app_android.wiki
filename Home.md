@@ -1,4 +1,7 @@
 # MobileWeather Tutorial
+
+>_Note:_ This wiki is currently outdated. We are working to get it updated.
+
 This tutorial is designed to show you how to include the AppLink SDK for Android in your app and to help you get your app’s features onto the vehicle’s infotainment head unit. This tutorial uses an example app called MobileWeather to demonstrate the implementation of the SDK.
 
 
